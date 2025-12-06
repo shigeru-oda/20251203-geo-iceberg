@@ -1,0 +1,60 @@
+services:
+  minio:
+    image: minio/minio:latest
+    container_name: iceberg-minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: ${AWS_ACCESS_KEY_ID:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${AWS_SECRET_ACCESS_KEY:-minioadmin}
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - iceberg-network
+
+  web-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: iceberg-web-app
+    depends_on:
+      minio:
+        condition: service_healthy
+    ports:
+      - "${WEB_PORT:-8000}:8000"
+    environment:
+      AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID:-minioadmin}
+      AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-minioadmin}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://minio:9000}
+      ICEBERG_CATALOG_URI: ${ICEBERG_CATALOG_URI:-http://minio:9000/warehouse}
+      ICEBERG_WAREHOUSE_PATH: ${ICEBERG_WAREHOUSE_PATH:-/warehouse}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - warehouse-data:/warehouse
+      - ./frontend:/app/frontend
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/health"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    networks:
+      - iceberg-network
+
+volumes:
+  minio-data:
+    driver: local
+  warehouse-data:
+    driver: local
+
+networks:
+  iceberg-network:
+    driver: bridge

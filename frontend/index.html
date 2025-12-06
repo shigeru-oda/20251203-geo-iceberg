@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iceberg Geo Map - Geometry vs Geography</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Apache Iceberg v3 Geo Feature Verification</h1>
+            <p>Comparing Geometry and Geography data types across USA (255 hexagonal polygons)</p>
+        </header>
+        
+        <div class="split-view">
+            <div class="map-container">
+                <h2>Geometry</h2>
+                <div id="geometry-map" class="map"></div>
+            </div>
+            
+            <div class="map-container">
+                <h2>Geography</h2>
+                <div id="geography-map" class="map"></div>
+            </div>
+        </div>
+        
+        <div id="polygon-info" class="polygon-info hidden">
+            <h3>Polygon Information</h3>
+            <div class="info-content">
+                <p><strong>ID:</strong> <span id="info-id">-</span></p>
+                <p><strong>Data Type:</strong> <span id="info-type">-</span></p>
+                <p><strong>Coordinate Points:</strong> <span id="info-coords">-</span></p>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="/static/js/api-client.js"></script>
+    <script src="/static/js/map.js"></script>
+</body>
+</html>
